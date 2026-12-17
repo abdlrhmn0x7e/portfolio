@@ -229,7 +229,6 @@ html:not(.dark) .sun {
       linear(0.08 0% 25%, 0.78 25% 50%, 0.86 50% 75%, 0.93 75% 100%, 1);
     transition:
       background-color var(--ink-fade),
-      box-shadow var(--ink-fade),
       color 0s 110ms;
   }
   :is(.masthead nav, .outlinks, .colophon) a:is(:hover, :focus-visible) {
@@ -241,19 +240,20 @@ html:not(.dark) .sun {
 .colophon a:is(:hover, :focus-visible) {
   color: var(--background);
   background: var(--ink);
-  box-shadow: 0 0 0 3px var(--ink);
 }
 .masthead nav a,
 .outlinks a,
 .colophon a {
   position: relative;
+  padding: 3px;
+  margin: -3px;
 }
 .masthead nav a::after,
 .outlinks a::after,
 .colophon a::after {
   content: "";
   position: absolute;
-  inset: -9px -3px;
+  inset: -6px 0;
 }
 .socials {
   padding-block: 6px;
@@ -292,9 +292,7 @@ html:not(.dark) .sun {
   place-items: center;
   width: 60px;
   height: 68px;
-  transition:
-    translate 0.16s ease-out,
-    color 480ms steps(4);
+  transition: color 480ms steps(4);
 }
 .section-nav span {
   position: relative;
@@ -321,7 +319,6 @@ html:not(.dark) .sun {
   pointer-events: none;
 }
 .section-nav a:is(:hover, :focus-visible) {
-  translate: -4px 0;
   color: var(--ink);
 }
 .section-nav a:is(:hover, :focus-visible)::before {
@@ -686,30 +683,17 @@ html:not(.dark) .sun {
   --fade-out: 560ms steps(4);
   transition:
     color var(--fade-out),
-    background-color var(--fade-out),
-    box-shadow var(--fade-out);
+    background-color var(--fade-out);
 }
-:is(.job, .post) strong {
+:is(.job, .post) :is(strong, svg) {
   transition: color var(--fade-out);
-}
-:is(.job, .post) svg {
-  transition:
-    translate 0.15s ease-out,
-    color var(--fade-out);
 }
 :is(.job, .post):is(:hover, :focus-visible) {
   --fade-out: 80ms steps(2);
   background: var(--muted);
-  box-shadow:
-    8px 0 var(--muted),
-    -8px 0 var(--muted);
   color: var(--primary);
 }
-:is(.job, .post):is(:hover, :focus-visible) svg {
-  translate: 2px -2px;
-  color: var(--primary);
-}
-:is(.job, .post):is(:hover, :focus-visible) strong {
+:is(.job, .post):is(:hover, :focus-visible) :is(strong, svg) {
   color: var(--primary);
 }
 .back-link {

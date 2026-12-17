@@ -1,4 +1,7 @@
 <script lang="ts">
+  import "#lib/components/blog/lab.css";
+  import DecodeDemo from "#lib/components/blog/DecodeDemo.svelte";
+  import MemoryDemo from "#lib/components/blog/MemoryDemo.svelte";
   import { author, siteOrigin } from "#lib/site.ts";
   import StructuredData from "#lib/components/StructuredData.svelte";
   import type { PageProps } from "./$types";
@@ -63,8 +66,16 @@
   <div
     class="prose prose-hr:border-accent prose-blockquote:border-primary prose-kbd:text-foreground prose-tr:border-border prose-tr:text-muted-foreground marker:text-muted-foreground prose-headings:text-foreground prose-p:text-muted-foreground prose-strong:text-foreground prose-li:text-muted-foreground prose-a:text-primary prose-ul:text-muted-foreground prose-ol:text-muted-foreground prose-blockquote:text-muted-foreground prose-table:border-border max-w-none"
   >
-    <!-- eslint-disable-next-line svelte/no-at-html-tags -- Compiled from repository Markdown at build time. -->
-    {@html data.html}
+    {#each data.blocks as block, i (post.slug + i)}
+      {#if "html" in block}
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -- Compiled from repository Markdown at build time. -->
+        {@html block.html}
+      {:else if block.demo === "decode"}
+        <DecodeDemo />
+      {:else if block.demo === "memory"}
+        <MemoryDemo />
+      {/if}
+    {/each}
   </div>
   {#if post.workDate}
     <footer

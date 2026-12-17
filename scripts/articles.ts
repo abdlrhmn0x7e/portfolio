@@ -33,11 +33,20 @@ export function articles(): Plugin {
       const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(source);
       if (!match) this.error("Missing article frontmatter");
       const metadata = parse(match[1]);
-      const html = String(
-        await compiler.process(source.slice(match[0].length)),
+      const sections = source
+        .slice(match[0].length)
+        .split(/^<!-- demo: ([\w-]+) -->\r?$/m);
+      const blocks = await Promise.all(
+        sections.map(async (section, index) => {
+          if (index % 2 === 0)
+            return { html: String(await compiler.process(section)) };
+          if (section !== "decode" && section !== "memory")
+            this.error("Unknown article demo: " + section);
+          return { demo: section };
+        }),
       );
       return {
-        code: "export default " + JSON.stringify({ metadata, html }),
+        code: "export default " + JSON.stringify({ metadata, blocks }),
         map: null,
       };
     },

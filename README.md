@@ -15,7 +15,7 @@ All settings in [.env.example](.env.example) are optional. Copy it to `.env.loca
 
 - Edit the [introduction](src/routes/+page.svelte) and [work entries](src/lib/work.ts). The terminal and chat assistant use the same project list.
 - Add posts in [src/content/blogs](src/content/blogs). The homepage and writing index read the Markdown frontmatter. Set `date` to the writing date and optionally set `project` to the matching work slug to link the article and the experience page.
-- Edit [the résumé](src/content/resume.html) and print it to [the PDF](static/assets/abdalrahman-mahmoud-resume.pdf) at A4 size with browser headers and footers off.
+- Replace [the résumé PDF](static/assets/abdalrahman-mahmoud-resume.pdf) directly. Keep the filename so existing download links continue to work.
 - The banner uses [the image from my GitHub profile](https://i.pinimg.com/1200x/06/f6/5d/06f65dd45a7a483d09a1423c397d5395.jpg). Click or tap to reveal the original colors. Hover over work to reveal a second print. Run `node scripts/print-art.mjs` after changing the source artwork to regenerate the dithered prints. The three section links use a subset of [DotGothic16](static/fonts/OFL.txt).
 - The color palettes are in [globals.css](src/styles/globals.css). The layout and artwork are styled in [portfolio.css](src/styles/portfolio.css).
 

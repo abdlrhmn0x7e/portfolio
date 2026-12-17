@@ -2,6 +2,7 @@
 title: "What I kept when I moved Gear Verse to SvelteKit"
 description: "My favorite part of the stack is a TypeScript function that picks which pair of earphones you see first."
 date: "2026-12-17"
+workDate: "2026-12-07"
 project: "gear-verse"
 readingTime: 3
 ---

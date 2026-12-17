@@ -2,6 +2,7 @@
 title: "Claude tried to undo my Git changes by accident"
 description: "I asked for an editor update. A single dot in a Git command swept my unfinished NixOS changes into the cleanup."
 date: "2026-12-17"
+workDate: "2026-12-03"
 readingTime: 2
 ---
 

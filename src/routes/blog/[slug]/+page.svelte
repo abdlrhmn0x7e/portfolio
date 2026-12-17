@@ -33,7 +33,13 @@
     <h1 class="mt-6">{post.title}</h1>
     <p class="text-muted-foreground text-sm">
       <a rel="author" href="/">{author.name}</a> ·
-      <time datetime={post.date}>{formatDate(post.date)}</time>
+      {#if post.workDate}
+        Notes from <time datetime={post.workDate}>
+          {formatDate(post.workDate)}
+        </time>
+      {:else}
+        <time datetime={post.date}>{formatDate(post.date)}</time>
+      {/if}
       · {post.readingTime}
       min read
       {#if data.project}
@@ -60,4 +66,11 @@
     <!-- eslint-disable-next-line svelte/no-at-html-tags -- Compiled from repository Markdown at build time. -->
     {@html data.html}
   </div>
+  {#if post.workDate}
+    <footer
+      class="mt-10 border-t border-dashed border-border pt-4 text-sm text-muted-foreground"
+    >
+      Published <time datetime={post.date}>{formatDate(post.date, true)}</time>
+    </footer>
+  {/if}
 </article>

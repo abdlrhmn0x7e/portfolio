@@ -2,6 +2,7 @@
 title: "Can you quote the code?"
 description: "What I ask when an AI review sounds convincing and I still have no idea what I’m being asked to delete."
 date: "2026-12-17"
+workDate: "2026-09-14"
 readingTime: 3
 ---
 

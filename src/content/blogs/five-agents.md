@@ -2,6 +2,7 @@
 title: "Five agents, one checkout button"
 description: "What happens if I mark a product as coming soon while you’re paying for it? Five Opus agents and an awkward integration test."
 date: "2026-12-17"
+workDate: "2026-12-17"
 project: "gear-verse"
 readingTime: 3
 ---

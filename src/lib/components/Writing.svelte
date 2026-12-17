@@ -6,12 +6,14 @@
     $props();
 </script>
 
-{#each posts as post, i (post.slug)}
+{#each posts as post (post.slug)}
   <div class="writing-entry">
-    {#if showDetails && post.date !== posts[i - 1]?.date}
-      <time class="writing-date" datetime={post.date}>
-        {formatDate(post.date, true)}
-      </time>
+    {#if showDetails}
+      {@const date = post.workDate ?? post.date}
+      <div class="writing-date">
+        {post.workDate ? "Notes from" : "Published"}
+        <time datetime={date}>{formatDate(date, true)}</time>
+      </div>
     {/if}
     <a class="post" href={"/blog/" + post.slug}>
       <span>

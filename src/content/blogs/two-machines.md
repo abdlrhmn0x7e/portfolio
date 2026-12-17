@@ -2,6 +2,7 @@
 title: "My MacBook, my NixOS PC and 52 slow Git checkouts"
 description: "I could read Git files at 400 MiB/s. Why did T3 keep warning me about disk I/O?"
 date: "2026-12-17"
+workDate: "2026-12-11"
 readingTime: 2
 ---
 

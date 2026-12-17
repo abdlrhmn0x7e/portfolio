@@ -2,6 +2,7 @@
 title: "Why I still use GNU Stow on NixOS"
 description: "A tour of my Hyprland desktop, including the files I want Nix to manage and the ones I want to edit in place."
 date: "2026-12-17"
+workDate: "2026-09-25"
 readingTime: 2
 ---
 

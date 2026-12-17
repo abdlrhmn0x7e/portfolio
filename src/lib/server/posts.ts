@@ -2,6 +2,7 @@ export type Post = {
   title: string;
   description: string;
   date: string;
+  workDate?: string;
   readingTime: number;
   project?: string;
   thumbnail?: string;
@@ -19,7 +20,10 @@ export const posts: Post[] = Object.entries(files)
     slug: path.split("/").pop()!.slice(0, -3),
   }))
   .sort(
-    (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title),
+    (a, b) =>
+      (b.workDate ?? b.date).localeCompare(a.workDate ?? a.date) ||
+      Number(!!a.workDate) - Number(!!b.workDate) ||
+      a.title.localeCompare(b.title),
   );
 
 export function article(slug: string) {

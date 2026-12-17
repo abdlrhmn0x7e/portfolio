@@ -2,6 +2,7 @@
 title: "My end-of-day report forgot my MacBook"
 description: "Six missing threads, a 4 a.m. cutoff and the difference between a calendar invite and a meeting I attended."
 date: "2026-12-17"
+workDate: "2026-12-16"
 readingTime: 2
 ---
 

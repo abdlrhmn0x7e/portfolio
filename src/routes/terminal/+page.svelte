@@ -1,19 +1,29 @@
 <script lang="ts">
-  import { tick, onDestroy } from "svelte";
+  import { afterNavigate, goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
+  import { onDestroy, tick } from "svelte";
   import Terminal from "~icons/lucide/terminal";
-  import Reset from "~icons/lucide/list-restart";
-  import {
-    TERMINAL_COMMANDS,
-    DIRECTORIES,
-    HOUSE_ASCII_ART,
-    NEOFETCH_INFO,
-  } from "#lib/constants.ts";
+  import Maximize from "~icons/lucide/maximize";
+  import Minimize from "~icons/lucide/minimize";
   import { PROJECTS } from "#lib/work.ts";
-  import { levenshtein, removeSurroundingQuotes } from "#lib/utils.ts";
+  import { removeSurroundingQuotes } from "#lib/utils.ts";
+  import {
+    commands,
+    cursors,
+    directory,
+    folders,
+    home,
+    pathOf,
+    splitPath,
+    suggest,
+    type Directory,
+  } from "./shell.ts";
+  import Fastfetch from "./Fastfetch.svelte";
+  import Prompt from "./Prompt.svelte";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
-  type Directory = (typeof DIRECTORIES)[number];
+  const files = $derived({ projects: PROJECTS, blog: data.posts });
   type Line = {
     cwd: Directory;
     input: string;
@@ -22,43 +32,64 @@
     display?: "help" | "fastfetch" | "image";
   };
   let lines = $state<Line[]>([]);
+  let welcome = $state(true);
   let cwd = $state<Directory>("~");
+  const root = $derived(cwd === "~" ? "" : "~/");
   let previous: Directory = "~";
-  let command = $state("");
-  let caret = $state("");
-  let input: HTMLInputElement;
-  const history: string[] = [];
-  let cursor = 0;
+  let caret = $state("block");
   let pending = $state<AbortController>();
+  let terminal: HTMLElement;
+  let screen: HTMLDivElement;
+  let prompt: Prompt;
+  let fullscreen = $state(false);
+  let canExpand = $state(false);
+
+  afterNavigate(() => {
+    canExpand = document.fullscreenEnabled;
+    if (matchMedia("(pointer: fine)").matches) prompt.focus();
+  });
   onDestroy(() => pending?.abort());
 
-  function closest(value: string, choices: readonly string[]) {
-    return choices.reduce((best, option) =>
-      levenshtein(value, option) < levenshtein(value, best) ? option : best,
-    );
+  function focusScreen(event: MouseEvent) {
+    const target = event.target;
+    if (
+      !(target instanceof Element) ||
+      !screen.contains(target) ||
+      target.closest("button, a, textarea, label") ||
+      window.getSelection()?.toString()
+    )
+      return;
+    prompt.focus();
   }
 
-  function keydown(event: KeyboardEvent) {
-    if (event.ctrlKey && event.key === "l") {
-      event.preventDefault();
-      lines = [];
-    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-      event.preventDefault();
-      cursor = Math.max(
-        0,
-        Math.min(history.length, cursor + (event.key === "ArrowUp" ? -1 : 1)),
-      );
-      command = history[cursor] ?? "";
-      tick().then(() =>
-        input.setSelectionRange(command.length, command.length),
-      );
-    }
+  async function expand() {
+    if (fullscreen) await document.exitFullscreen();
+    else await terminal.requestFullscreen();
+    prompt.focus();
+    void follow();
+  }
+
+  async function follow() {
+    await tick();
+    if (screen) screen.scrollTop = screen.scrollHeight;
+  }
+
+  function atBottom() {
+    return screen.scrollHeight - screen.scrollTop - screen.clientHeight < 24;
+  }
+
+  function interrupt(input: string) {
+    if (pending) {
+      pending.abort();
+      pending = undefined;
+      const last = lines.at(-1)!;
+      last.text = (last.text ? last.text + "\n" : "") + "^C";
+    } else lines.push({ cwd, input: input + "^C" });
   }
 
   async function ask(line: Line, prompt: string) {
     const controller = new AbortController();
     pending = controller;
-    line.text = "Thinking…";
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -70,70 +101,86 @@
       const reader = response.body
         .pipeThrough(new TextDecoderStream())
         .getReader();
-      let answer = "";
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
-        answer += value;
-        line.text = answer;
-        await scroll();
+        if (done || controller.signal.aborted) break;
+        const pinned = atBottom();
+        line.text = (line.text ?? "") + value;
+        if (pinned) await follow();
       }
-      if (!answer) throw new Error("Empty response");
+      if (!line.text) throw new Error("Empty response");
     } catch {
-      line.text =
-        "Chat is unavailable right now. You can still explore with ls projects or ls blog.";
+      if (!controller.signal.aborted)
+        line.text =
+          "Chat is unavailable right now. Try ls projects or ls blog.";
     } finally {
-      pending = undefined;
-      await scroll();
+      if (pending === controller) {
+        const pinned = atBottom();
+        pending = undefined;
+        if (pinned) void follow();
+      }
     }
-  }
-  async function scroll() {
-    await tick();
-    input?.scrollIntoView({ block: "nearest" });
   }
 
-  function submit(event: SubmitEvent) {
-    event.preventDefault();
-    const raw = command.trim();
-    if (!raw || pending) return;
-    history.push(raw);
-    cursor = history.length;
-    command = "";
-    if (raw === "clear") {
-      lines = [];
-      return;
-    }
+  function clear() {
+    lines = [];
+    welcome = false;
+  }
+
+  function run(raw: string, history: string[]) {
+    if (raw === "clear") return clear();
     lines.push({ cwd, input: raw });
+    if (!raw) return;
     const line = lines.at(-1)!;
-    const [name, ...args] = raw.split(/\s+/);
-    const arg = args.join(" ");
+    const [name] = raw.split(/\s+/, 1);
+    const arg = raw.slice(name.length).trimStart();
     switch (name) {
       case "cd":
       case "ls": {
         const target =
           arg === "-"
             ? previous
-            : arg === ".."
-              ? "~"
-              : arg || (name === "ls" ? cwd : "~");
-        const dir = DIRECTORIES.find((dir) => dir === target);
-        if (!dir)
-          line.text =
-            "Unknown directory. Did you mean " +
-            closest(target, DIRECTORIES) +
-            "?";
-        else if (name === "ls") line.listing = dir;
+            : directory(arg || (name === "cd" ? "~" : "."), cwd);
+        if (!target) line.text = `${name}: no such directory: ${arg}`;
+        else if (name === "ls") line.listing = target;
         else {
           previous = cwd;
-          cwd = dir;
+          cwd = target;
+          if (arg === "-") line.text = pathOf(cwd);
         }
         break;
       }
+      case "cat":
+      case "open": {
+        const path = splitPath(arg, cwd);
+        const file =
+          path.dir &&
+          path.dir !== "~" &&
+          files[path.dir].find((item) => item.slug === path.name);
+        if (!arg) line.text = `Usage: ${name} projects/gear-verse`;
+        else if (!file) line.text = `${name}: no such file: ${arg}`;
+        else if (name === "cat")
+          line.text = file.title + "\n" + file.description;
+        else if (path.dir === "blog")
+          void goto(resolve("/blog/[slug]", { slug: file.slug }));
+        else void goto(resolve("/experience/[slug]", { slug: file.slug }));
+        break;
+      }
       case "pwd":
-        line.text = "/home/abdlrhmn0x7e/" + (cwd === "~" ? "" : cwd);
+        line.text = pathOf(cwd).replace("~", home);
         break;
       case "echo":
         line.text = removeSurroundingQuotes(arg);
+        break;
+      case "history":
+        line.text = history
+          .map((item, i) => `${String(i + 1).padStart(4)}  ${item}`)
+          .join("\n");
+        break;
+      case "cursor":
+        if (cursors.some((shape) => shape === arg))
+          caret = arg === "underline" ? "underscore" : arg;
+        else line.text = "Usage: cursor " + cursors.join(" | ");
         break;
       case "help":
       case "fastfetch":
@@ -146,8 +193,7 @@
         line.text = Math.random() < 0.5 ? "Heads" : "Tails";
         break;
       case "exit":
-        line.text =
-          "Nice try nerd, but I'm not going to let you exit the terminal.";
+        void goto(resolve("/"));
         break;
       case "rm":
         if (arg === "-rf /") line.display = "image";
@@ -158,72 +204,77 @@
         else line.text = "Try ai What does Abdalrahman work on?";
         break;
       default:
-        line.text =
-          "Command not found. Did you mean " +
-          closest(
-            name,
-            TERMINAL_COMMANDS.map((c) => c.command.split(" ")[0]),
-          ) +
-          "?";
+        line.text = `${name}: command not found. ${suggest(name)}`;
     }
-    void scroll();
   }
 </script>
 
-<section
-  aria-label="Terminal"
-  class="bg-background h-[524px] w-full space-y-2 overflow-y-auto overscroll-contain rounded-lg border pb-8"
->
-  <div
-    class="flex items-center justify-center border-b px-4 py-2 md:justify-between"
-  >
-    <div class="flex items-center gap-2">
-      <Terminal width="16" height="16" />
-      <h1 class="text-sm font-semibold">Terminal</h1>
-    </div>
-    <div class="hidden items-center gap-3 md:flex">
-      <select
-        aria-label="Change caret"
-        bind:value={caret}
-        class="bg-background min-w-48 rounded-md border px-3 py-2 text-sm"
-      >
-        <option value="" disabled>Change caret</option><option value="block">
-          Block
-        </option><option value="bar">Line</option><option value="underscore">
-          Underline
-        </option>
-      </select>
+<svelte:window onclick={focusScreen} />
+<svelte:document
+  onfullscreenchange={() =>
+    (fullscreen = document.fullscreenElement === terminal)}
+/>
+
+<section aria-label="Terminal" class="terminal" bind:this={terminal}>
+  <div class="bar">
+    <Terminal width="16" height="16" />
+    <h1>
+      <span class="sr-only">Terminal — </span>abdlrhmn0x7e@portfolio<span>
+        :{pathOf(cwd)}
+      </span>
+    </h1>
+    {#if canExpand}
       <button
         type="button"
-        aria-label="Reset caret"
-        disabled={!caret}
-        onclick={() => (caret = "")}
-        class="disabled:opacity-50"
+        onclick={expand}
+        aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
       >
-        <Reset width="18" height="18" />
+        {#if fullscreen}<Minimize width="15" height="15" />{:else}<Maximize
+            width="15"
+            height="15"
+          />{/if}
       </button>
-    </div>
+    {/if}
   </div>
-  <div class="text-muted-foreground text-center">
-    <p class="text-sm">Welcome to Terminal v1.0</p>
-    <p class="text-xs">Type 'help' for available commands</p>
-  </div>
-  <div role="log" class="space-y-2 px-4 [overflow-wrap:anywhere]">
-    {#each lines as line, i (i)}
-      <div>
-        <p><span class="text-primary">{line.cwd} $</span> {line.input}</p>
-        <div class="text-muted-foreground py-1">
+  <div class="screen" bind:this={screen}>
+    {#if welcome}
+      <Fastfetch />
+      <div class="shortcuts">
+        {#each ["ls " + root + "projects", "ls " + root + "blog", "help"] as action (action)}
+          <button disabled={!!pending} onclick={() => prompt.submit(action)}>
+            {action}
+          </button>
+        {/each}
+      </div>
+    {/if}
+    <div role="log" aria-label="Terminal output">
+      {#each lines as line, i (i)}
+        <div class="line">
+          <p class="command">
+            <strong>{pathOf(line.cwd)} <span>❯</span></strong>
+            {line.input}
+          </p>
           {#if line.listing === "~"}
-            <span class="text-primary">projects &nbsp; blog</span>
+            <div class="folders">
+              {#each folders as folder (folder)}
+                <button
+                  disabled={!!pending}
+                  onclick={() => prompt.submit("cd " + root + folder)}
+                >
+                  {folder}/
+                </button>
+              {/each}
+            </div>
           {:else if line.listing === "projects"}
-            <ul>
+            <ul class="projects">
               {#each PROJECTS as entry (entry.slug)}
-                <li class="flex flex-wrap gap-x-4">
-                  <a href={"/experience/" + entry.slug}>
+                <li>
+                  <a href={"/experience/" + entry.slug}>{entry.slug}</a>
+                  <span>
                     {entry.kind === "case-study"
                       ? entry.role + " / "
                       : ""}{entry.title}
-                  </a>
+                  </span>
                   {#if entry.links.github}<a href={entry.links.github}>
                       source
                     </a>{/if}
@@ -235,60 +286,212 @@
             </ul>
           {:else if line.listing === "blog"}
             <ul>
-              {#each data.posts as post (post.slug)}<li>
-                  <a href={"/blog/" + post.slug}>{post.title}</a>
-                </li>{/each}
+              {#each data.posts as post (post.slug)}
+                <li>
+                  <a href={"/blog/" + post.slug}>{post.slug}</a><span>
+                    {post.title}
+                  </span>
+                </li>
+              {/each}
             </ul>
           {:else if line.display === "help"}
-            <ul>
-              {#each TERMINAL_COMMANDS as item (item.command)}<li>
-                  <code class="text-primary">{item.command}</code>
-                  {item.description}
-                </li>{/each}
-            </ul>
+            <dl>
+              {#each commands as [usage, description] (usage)}
+                <dt>{usage}</dt>
+                <dd>{description}</dd>
+              {/each}
+            </dl>
+            <p class="hints">
+              Tab complete · ↑ ↓ history · ^C interrupt · ^L clear<br />^A / ^E
+              start / end · ^U / ^K cut · ^Y paste cut text
+            </p>
           {:else if line.display === "fastfetch"}
-            <div
-              class="flex flex-col items-center gap-2 overflow-auto text-sm md:flex-row"
-            >
-              <pre class="text-primary text-[4px]">{HOUSE_ASCII_ART}</pre>
-              <pre>{NEOFETCH_INFO}</pre>
-            </div>
+            <Fastfetch />
           {:else if line.display === "image"}
             <img alt="It's OK" src="/images/its-ok.png" width="220" />
-          {:else if line.text}
-            <p class="whitespace-pre-wrap">{line.text}</p>
+          {:else if line.text !== undefined}
+            <p class="output">{line.text}</p>
+          {:else if pending && i === lines.length - 1}
+            <p>Thinking…</p>
           {/if}
         </div>
-      </div>
-    {/each}
-  </div>
-  <form onsubmit={submit} class="flex items-center gap-2 px-4 pt-2">
-    <label for="command" class="text-primary">{cwd} $</label>
-    <input
-      id="command"
-      aria-label="Command"
-      spellcheck="false"
-      autocapitalize="off"
-      autocomplete="off"
-      maxlength="2000"
-      readonly={!!pending}
-      class="min-w-0 flex-1 font-semibold outline-none"
-      style:caret-shape={caret || "bar"}
-      bind:this={input}
-      bind:value={command}
-      onkeydown={keydown}
+      {/each}
+    </div>
+    <Prompt
+      bind:this={prompt}
+      {cwd}
+      {files}
+      {caret}
+      pending={!!pending}
+      {run}
+      {interrupt}
+      {clear}
+      {follow}
     />
-  </form>
+  </div>
 </section>
 
 <style>
-  h1 {
-    font: 600 14px var(--font-mono);
+  :global(.site:has(.terminal)) {
+    width: min(800px, calc(100% - 40px));
   }
-  a {
+  .terminal {
+    --prompt: #ac4e12;
+    display: flex;
+    flex-direction: column;
+    height: clamp(330px, 100dvh - 228px, 780px);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+    font: 450 14px/1.55 var(--font-mono);
+    letter-spacing: 0;
+    color: var(--foreground);
+  }
+  :global(.dark) .terminal {
+    --prompt: #ffb461;
+    background: #100c19;
+  }
+  .terminal:fullscreen {
+    height: 100%;
+    border: none;
+    border-radius: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    padding: 0 14px;
+    min-height: 38px;
+    color: var(--muted-foreground);
+    background: color-mix(in srgb, var(--muted) 60%, transparent);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .bar h1 {
+    margin-right: auto;
+  }
+  .bar h1 span,
+  strong,
+  dt {
     color: var(--primary);
   }
+  .bar button {
+    padding: 10px;
+    margin-right: -10px;
+  }
+  .screen {
+    padding: 18px 20px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    flex: 1;
+    cursor: text;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  button,
+  a {
+    cursor: pointer;
+    transition: color 400ms steps(4);
+  }
+  button:hover,
   a:hover {
+    color: var(--ink);
+    transition-duration: 80ms;
+  }
+  .shortcuts,
+  .folders,
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2ch;
+  }
+  .shortcuts {
+    margin-block: 0.75em 1.25em;
+    column-gap: 3ch;
+  }
+  .shortcuts button,
+  a,
+  .folders {
+    color: var(--primary);
+  }
+  a,
+  .shortcuts button {
     text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 3px;
+  }
+  a:hover,
+  .shortcuts button:hover {
+    text-decoration-color: currentColor;
+  }
+  .command,
+  .output {
+    white-space: pre-wrap;
+  }
+  .command {
+    color: var(--ink);
+  }
+  strong {
+    font-weight: 600;
+  }
+  strong span {
+    color: var(--prompt);
+  }
+  .line:has(> :nth-child(2)) {
+    margin-bottom: 0.65em;
+  }
+  li,
+  .hints {
+    color: var(--muted-foreground);
+  }
+  @media (min-width: 601px) {
+    ul {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      column-gap: 2ch;
+    }
+    .projects {
+      grid-template-columns: max-content 1fr auto auto;
+    }
+    li {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+    }
+    li a {
+      justify-self: start;
+    }
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 3ch;
+  }
+  .hints {
+    margin-top: 1em;
+  }
+  @media (max-width: 600px) {
+    .terminal {
+      font-size: 13px;
+      height: max(360px, 100dvh - 200px);
+    }
+    .screen {
+      padding: 12px;
+    }
+    .bar {
+      font-size: 11px;
+      padding-inline: 10px;
+    }
+    li {
+      margin-bottom: 0.5em;
+    }
+    li span {
+      flex-basis: 100%;
+    }
+    dl {
+      column-gap: 1ch;
+    }
   }
 </style>

@@ -1,30 +1,29 @@
 <script lang="ts">
   import ArrowUpRight from "~icons/lucide/arrow-up-right";
-  import { PROJECTS } from "#lib/work.ts";
-  const experience = PROJECTS.filter((entry) => entry.kind !== "project");
+  import { PROJECTS, positions } from "#lib/work.ts";
   const projects = PROJECTS.filter((entry) => entry.kind === "project");
-  const years = [...new Set(experience.map((item) => item.years.slice(0, 4)))]
-    .sort()
-    .reverse();
 </script>
 
 <section id="work" class="index-section">
   <h2>Experience</h2>
   <ol class="timeline">
-    {#each years as year (year)}
+    {#each positions as job, i (job.start)}
+      {@const year = job.start.slice(0, 4)}
       <li>
-        <time datetime={year}>{year}</time>
-        <div>
-          {#each experience.filter( (entry) => entry.years.startsWith(year) ) as entry (entry.slug)}
+        <span class="timeline-year" aria-hidden="true">
+          {positions[i - 1]?.start.slice(0, 4) === year ? "" : year}
+        </span>
+        <div class="position">
+          <div class="position-meta">
+            <h3>{job.role}</h3>
+            <time datetime={job.start}>{job.years}</time>
+          </div>
+          {#if job.overview}<p>{job.overview}</p>{/if}
+          {#each job.companies as entry (entry.slug)}
             <a class="job" href={"/experience/" + entry.slug}>
               <span>
                 <strong>{entry.title}</strong>
-                {#if entry.kind === "employment"}<span class="job-role">
-                    {entry.role}
-                  </span>{/if}
-                <span class="summary">
-                  {entry.summary}
-                </span>
+                <span class="summary">{entry.summary}</span>
               </span>
               <ArrowUpRight width="16" height="16" />
             </a>
@@ -50,18 +49,3 @@
     </a>
   {/each}
 </section>
-
-<style>
-  .job-role {
-    font-size: 13px;
-    display: inline-block;
-    color: var(--primary);
-    margin-inline-start: 0.7em;
-  }
-  @media (max-width: 560px) {
-    .job-role {
-      display: block;
-      margin-inline-start: 0;
-    }
-  }
-</style>

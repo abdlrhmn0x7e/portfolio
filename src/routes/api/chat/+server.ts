@@ -3,7 +3,7 @@ import { streamText } from "ai";
 import { GOOGLE_GENERATIVE_AI_API_KEY } from "$app/env/private";
 import { posts } from "#lib/server/posts.ts";
 import { author } from "#lib/site.ts";
-import { PROJECTS } from "#lib/work.ts";
+import { PROJECTS, positions } from "#lib/work.ts";
 import type { RequestHandler } from "./$types";
 export const POST: RequestHandler = async ({ request, url }) => {
   const origin = request.headers.get("origin");
@@ -43,6 +43,8 @@ export const POST: RequestHandler = async ({ request, url }) => {
       - **Notable Skills**: UI/UX-focused development, modular code architecture, rapid prototyping, dependency management with workspaces, database design with Drizzle.
       - **Dev Tools**: Neovim, NixOS, terminal-native workflows.
       - **Soft Skills**: Self-learner, focused, low-ego, forward-thinking. Communicates clearly and prefers async collaboration when possible.
+      - **Experience**:
+          ${positions.map((p) => `- ${p.role} at ${p.companies.map((c) => c.title).join(" and ")} (${p.years}). ${p.overview ?? ""}`).join("\n")}
       - **Projects**:
           ${PROJECTS.map((p) => `- ${p.title} (${p.years}, ${p.role}) – ${p.description}`).join("\n")}
 

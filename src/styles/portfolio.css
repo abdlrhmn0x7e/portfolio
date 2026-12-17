@@ -590,13 +590,13 @@ html:not(.dark) .sun {
   display: grid;
   grid-template-columns: 72px 1fr;
 }
-.timeline time {
+.timeline-year {
   color: var(--primary);
   font-size: 14px;
   padding-top: 14px;
   position: relative;
 }
-.timeline time::before {
+.timeline-year::before {
   content: "";
   position: absolute;
   right: 7px;
@@ -604,10 +604,10 @@ html:not(.dark) .sun {
   bottom: -23px;
   border-left: 1px dashed var(--border);
 }
-.timeline li:last-child time::before {
+.timeline li:last-child .timeline-year::before {
   display: none;
 }
-.timeline time::after {
+.timeline-year::after {
   content: "";
   position: absolute;
   right: 4px;
@@ -617,9 +617,33 @@ html:not(.dark) .sun {
   background: var(--primary);
   box-shadow: 0 0 0 4px var(--background);
 }
+.position {
+  min-width: 0;
+  margin-left: 14px;
+  padding: 13px 0 16px;
+}
+.position-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.position-meta h3 {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 550;
+}
+.position-meta time {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.position p {
+  margin: 8px 0 2px;
+  font-size: 14px;
+}
 .job {
   justify-content: space-between;
-  margin-left: 14px;
   padding-block: 12px;
 }
 .job + .job {
@@ -681,6 +705,9 @@ html:not(.dark) .sun {
   font-size: 28px;
   margin-bottom: 12px;
 }
+.case-study .post + .outlinks {
+  margin-top: 18px;
+}
 .case-study .outlinks {
   color: var(--primary);
   margin-bottom: 36px;
@@ -692,11 +719,11 @@ html:not(.dark) .sun {
   .timeline li {
     grid-template-columns: 54px 1fr;
   }
-  .timeline time {
+  .timeline-year {
     font-size: 12px;
     padding-top: 16px;
   }
-  .timeline .job {
+  .timeline .position {
     margin-left: 9px;
   }
 }

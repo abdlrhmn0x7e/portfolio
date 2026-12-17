@@ -9,11 +9,17 @@
 <article class="case-study index-section">
   <a
     class="back-link"
-    href={entry.kind === "project" ? "/#projects" : "/#work"}
+    href={entry.kind === "case-study"
+      ? "/experience/" + entry.parent
+      : entry.kind === "project"
+        ? "/#projects"
+        : "/#work"}
   >
-    <ArrowLeft width="16" height="16" />{entry.kind === "project"
-      ? "Back to projects"
-      : "All experience"}
+    <ArrowLeft width="16" height="16" />{entry.kind === "case-study"
+      ? "Back to " + entry.role
+      : entry.kind === "project"
+        ? "Back to projects"
+        : "All experience"}
   </a>
   <h1>{entry.title}</h1>
   <p class="meta">{entry.role} · {entry.years}</p>
@@ -23,6 +29,16 @@
       <h2>{heading}</h2>
       <p>{text}</p>
     </section>
+  {/each}
+  {#each data.studies as study (study.slug)}
+    <a class="post" href={"/experience/" + study.slug}>
+      <span>
+        <strong>{study.title}</strong><span class="summary">
+          {study.summary}
+        </span>
+      </span>
+      <ArrowUpRight width="16" height="16" />
+    </a>
   {/each}
   {#if entry.links.preview || entry.links.github}
     <div class="outlinks">

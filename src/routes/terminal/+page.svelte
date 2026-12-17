@@ -219,7 +219,11 @@
             <ul>
               {#each PROJECTS as entry (entry.slug)}
                 <li class="flex flex-wrap gap-x-4">
-                  <a href={"/experience/" + entry.slug}>{entry.title}</a>
+                  <a href={"/experience/" + entry.slug}>
+                    {entry.kind === "case-study"
+                      ? entry.role + " / "
+                      : ""}{entry.title}
+                  </a>
                   {#if entry.links.github}<a href={entry.links.github}>
                       source
                     </a>{/if}

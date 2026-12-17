@@ -9,6 +9,9 @@ export const load: PageServerLoad = ({ params }) => {
   if (!entry) error(404, "Experience not found");
   return {
     entry,
+    studies: PROJECTS.filter(
+      (item) => item.kind === "case-study" && item.parent === entry.slug,
+    ).map(({ slug, title, summary }) => ({ slug, title, summary })),
     title: entry.title + " | Abdalrahman Mahmoud",
     description:
       entry.kind === "employment"

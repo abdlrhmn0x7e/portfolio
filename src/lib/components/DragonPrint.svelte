@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   const cell = 4;
+  const spreadTime = 260;
+  const shadeTime = 800;
+  const shades = [1, 0.72, 0.44, 0.2];
 
   type Drop = {
     x: number;
@@ -9,7 +12,6 @@
     dy: number;
     size: number;
     start: number;
-    life: number;
   };
 
   let layer: HTMLCanvasElement;
@@ -21,10 +23,12 @@
     );
     let last: { x: number; y: number; time: number } | undefined;
     let frame = 0;
+    let wake = 0;
     const drops: Drop[] = [];
 
     const reset = () => {
       cancelAnimationFrame(frame);
+      clearTimeout(wake);
       frame = 0;
       drops.length = 0;
       last = undefined;
@@ -34,26 +38,38 @@
 
     // Only the fine speckles see this canvas. The dragon's outline stays still.
     const paint = (now: number) => {
+      frame = 0;
       ctx.clearRect(0, 0, layer.width, layer.height);
       ctx.fillStyle = getComputedStyle(layer).color;
-      for (let i = drops.length - 1; i >= 0; i--) {
-        const drop = drops[i]!;
-        const age = Math.max(0, now - drop.start) / drop.life;
-        if (age >= 1) {
-          drops.splice(i, 1);
-          continue;
-        }
-        const spread = 1 - (1 - age) ** 6;
-        ctx.globalAlpha = 1 - Math.floor(age * 6) / 6;
-        ctx.fillRect(
-          Math.round(drop.x + drop.dx * spread),
-          Math.round(drop.y + drop.dy * spread + age * age * 3),
-          drop.size,
-          drop.size,
+      let delay = Infinity;
+      let active = 0;
+      for (const drop of drops) {
+        const age = Math.max(0, now - drop.start);
+        const stage = Math.floor(age / shadeTime);
+        if (stage >= shades.length) continue;
+        drops[active++] = drop;
+        const spread = 1 - Math.max(0, 1 - age / spreadTime) ** 3;
+        const x = Math.round(drop.x + drop.dx * spread);
+        const y = Math.round(drop.y + drop.dy * spread);
+        // Overlapping speckles take the newest shade without adding brightness.
+        ctx.clearRect(x, y, drop.size, drop.size);
+        ctx.globalAlpha = shades[stage];
+        ctx.fillRect(x, y, drop.size, drop.size);
+        delay = Math.min(
+          delay,
+          age < spreadTime ? 0 : (stage + 1) * shadeTime - age,
         );
       }
-      frame = drops.length ? requestAnimationFrame(paint) : 0;
+      drops.length = active;
+      // Once the splash settles, wake only for a change of shade.
+      if (delay <= 16) frame = requestAnimationFrame(paint);
+      else if (active) wake = window.setTimeout(schedule, delay);
     };
+
+    function schedule() {
+      clearTimeout(wake);
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
 
     function splash(x: number, y: number, speed: number, start: number) {
       for (let i = 0; i < 18; i++) {
@@ -67,7 +83,6 @@
           dy: Math.sin(angle) * reach,
           size,
           start,
-          life: 650 + Math.random() * 1250,
         });
       }
     }
@@ -97,7 +112,7 @@
       }
       if (drops.length > 1500) drops.splice(0, drops.length - 1500);
       last = { x, y, time };
-      if (!frame) frame = requestAnimationFrame(paint);
+      schedule();
     }
 
     reset();
@@ -106,6 +121,7 @@
     enabled.addEventListener("change", reset);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(wake);
       document.removeEventListener("pointermove", move);
       window.removeEventListener("resize", reset);
       enabled.removeEventListener("change", reset);

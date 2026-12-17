@@ -136,9 +136,16 @@ html:not(.dark) .sun {
   display: none;
 }
 .wordmark,
-.job strong,
-.activity-link {
-  transition: color 0.15s;
+.theme-toggle,
+.activity-link,
+.back-link {
+  transition: color 480ms steps(4);
+}
+:is(.wordmark, .theme-toggle, .activity-link, .back-link):is(
+  :hover,
+  :focus-visible
+) {
+  transition-duration: 80ms;
 }
 .wordmark:hover,
 .theme-toggle:hover,
@@ -215,6 +222,20 @@ html:not(.dark) .sun {
     }
   }
 }
+@media (hover: hover) and (pointer: fine) {
+  :is(.masthead nav, .outlinks, .colophon) a {
+    /* Skip the middle shades when the foreground and background swap. */
+    --ink-fade: 440ms
+      linear(0.08 0% 25%, 0.78 25% 50%, 0.86 50% 75%, 0.93 75% 100%, 1);
+    transition:
+      background-color var(--ink-fade),
+      box-shadow var(--ink-fade),
+      color 0s 110ms;
+  }
+  :is(.masthead nav, .outlinks, .colophon) a:is(:hover, :focus-visible) {
+    transition: none;
+  }
+}
 .masthead nav a:is(:hover, :focus-visible),
 .outlinks a:is(:hover, :focus-visible),
 .colophon a:is(:hover, :focus-visible) {
@@ -237,7 +258,15 @@ html:not(.dark) .sun {
 .socials {
   padding-block: 6px;
 }
+.notes a {
+  transition:
+    color 520ms steps(4),
+    background-color 520ms steps(4),
+    box-shadow 520ms steps(4),
+    text-decoration-color 520ms steps(4);
+}
 .notes a:is(:hover, :focus-visible) {
+  transition-duration: 70ms;
   background: var(--muted);
   box-shadow: 0 0 0 2px var(--muted);
 }
@@ -263,7 +292,9 @@ html:not(.dark) .sun {
   place-items: center;
   width: 60px;
   height: 68px;
-  transition: translate 0.16s ease-out;
+  transition:
+    translate 0.16s ease-out,
+    color 480ms steps(4);
 }
 .section-nav span {
   position: relative;
@@ -286,6 +317,7 @@ html:not(.dark) .sun {
   color: var(--background);
   padding: 1px 6px;
   opacity: 0;
+  transition: opacity 360ms steps(4);
   pointer-events: none;
 }
 .section-nav a:is(:hover, :focus-visible) {
@@ -293,6 +325,7 @@ html:not(.dark) .sun {
   color: var(--ink);
 }
 .section-nav a:is(:hover, :focus-visible)::before {
+  transition-duration: 60ms;
   opacity: 1;
 }
 @media (min-width: 980px) {
@@ -649,20 +682,23 @@ html:not(.dark) .sun {
 .job + .job {
   border-top: 1px dashed var(--border);
 }
-.job,
-.post {
+:is(.job, .post) {
+  --fade-out: 560ms steps(4);
   transition:
-    color 0.15s,
-    background-color 0.15s,
-    box-shadow 0.15s;
+    color var(--fade-out),
+    background-color var(--fade-out),
+    box-shadow var(--fade-out);
 }
-.job svg,
-.post svg {
+:is(.job, .post) strong {
+  transition: color var(--fade-out);
+}
+:is(.job, .post) svg {
   transition:
     translate 0.15s ease-out,
-    color 0.15s;
+    color var(--fade-out);
 }
 :is(.job, .post):is(:hover, :focus-visible) {
+  --fade-out: 80ms steps(2);
   background: var(--muted);
   box-shadow:
     8px 0 var(--muted),

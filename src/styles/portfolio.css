@@ -408,7 +408,7 @@ html:not(.dark) .sun {
   font-size: 11px;
   pointer-events: none;
 }
-.index-section {
+.index-section:not(:first-child) {
   margin-top: 58px;
 }
 .index-section :is(h1, h2) {
@@ -523,7 +523,7 @@ html:not(.dark) .sun {
     top: calc(700% + 19px);
     font-size: 9px;
   }
-  .index-section {
+  .index-section:not(:first-child) {
     margin-top: 48px;
   }
   .year,
@@ -786,6 +786,9 @@ html:not(.dark) .sun {
   margin: 32px 0 8px;
   color: var(--primary);
   font-size: 13px;
+}
+.writing-entry:first-of-type .writing-date {
+  margin-top: 20px;
 }
 .writing-entry .summary {
   margin-top: 4px;

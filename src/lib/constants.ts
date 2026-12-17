@@ -1,23 +1,3 @@
-import type { Project } from "./types";
-
-const PROJECT_PLACEHOLDER =
-  "https://placehold.co/640x360/png?text=Project+Preview";
-
-export const ASCII_ART = `
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⣿⡿⠿⢿⣿⣿⣿⣿⣿⣿
-⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠛⠛⠉⠉⠉⠙⠻⣅⠀⠈⢧⠀⠈⠛⠉⠉⢻⣿⣿
-⣿⣿⣿⣿⣿⣿⠿⠋⠀⠀⠀⠀⠀⠀⠀⠀⣤⡶⠟⠀⠀⣈⠓⢤⣶⡶⠿⠛⠻⣿
-⣿⣿⣿⣿⣿⢣⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀⢿⣀⣴⠶⠿⠿⢷⡄⠀⠀⢀⣤⣾⣿
-⣿⣿⣿⣿⣡⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣦⣤⣤⡀⠀⢷⡀⠀⠀⣻⣿⣿
-⣿⣿⣿⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡈⠛⠶⠛⠃⠈⠈⢿⣿⣿
-⣿⣿⠟⠘⠀⠀⠀⠀⠀⠀⠀⠀⢀⡆⠀⠀⠀⠀⠀⠀⣧⠀⠀⠀⠀⠀⠀⠈⣿⣿
-⣿⠏⠀⠁⠀⠀⠀⠀⠀⠀⠀⢀⣶⡄⠀⠀⠀⠀⠀⠀⣡⣄⣿⡆⠀⠀⠀⠀⣿⣿
-⡏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠚⠛⠛⢛⣲⣶⣿⣷⣉⠉⢉⣥⡄⠀⠀⠀⠨⣿⣿
-⡇⢠⡆⠀⠀⢰⠀⠀⠀⠀⢸⣿⣧⣠⣿⣿⣿⣿⣿⣿⣷⣾⣿⡅⠀⠀⡄⠠⢸⣿
-⣧⠸⣇⠀⠀⠘⣤⡀⠀⠀⠘⣿⣿⣿⣿⣿⠟⠛⠻⣿⣿⣿⡿⢁⠀⠀⢰⠀⢸⣿
-⣿⣷⣽⣦⠀⠀⠙⢷⡀⠀⠀⠙⠻⠿⢿⣷⣾⣿⣶⠾⢟⣥⣾⣿⣧⠀⠂⢀⣿⣿
-⣿⣿⣿⣿⣷⣆⣠⣤⣤⣤⣀⣀⡀⠀⠒⢻⣶⣾⣿⣿⣿⣿⣿⣿⣿⢀⣀⣾⣿⣿
-`;
 export const HOUSE_ASCII_ART = `
 ⣾⢷⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢿⠿⠿⠛⠛⠋⠉⠙⠉⠙⠋⠛⡛⠝⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
 ⣽⣿⣯⣿⣿⣿⣿⣿⣯⣿⣿⣿⣿⣽⣯⣿⣿⣿⣽⣯⣿⣿⣽⣯⣿⣿⣽⣯⣿⣿⣭⣿⣽⣯⣿⣿⣿⢿⣿⣯⠿⠯⠙⠉⠀⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠂⠈⠙⠻⣿⣻⡿⡟⣿⣿⣿⣯⣿⣽⣿⣽⣯⣿⣽⣿⣽⣯⣿⣽⣯⣿⣽⣯⣿⣽⣯⣿⣽⣯⣿⣽⣯⣿⣽⣯⣿⣽⣿⣽⣯⣿⣿⣽
@@ -66,7 +46,7 @@ export const HOUSE_ASCII_ART = `
 export const NEOFETCH_INFO = `
 		  abdalrahman@pc
 	───────────────────────────
-	➜  Linux 6.15.6-arch1-1
+	➜  NixOS
 	➜  Hyprland (Wayland)
 	➜  zsh
 	➜  tmux
@@ -75,63 +55,9 @@ export const NEOFETCH_INFO = `
 	───────────────────────────
 `;
 
-export const PROJECTS: Project[] = [
-  {
-    title: "Gear Verse",
-    description:
-      "Full-stack commerce platform with Next.js, Drizzle, and PostgreSQL powering real-time inventory plus a self-serve admin dashboard.",
-    links: {
-      github: "https://github.com/abdlrhmn0x7e/gear-verse",
-      preview: "https://gear-verse.vercel.app",
-    },
-    tags: ["nextjs", "react", "typescript", "postgresql", "aws"],
-    previewImage: "/images/projects/gear-verse.webp",
-  },
-  {
-    title: "Shafei",
-    description:
-      "Vehicle management suite that tracks registrations, services, and back-office ops inside a scalable monorepo.",
-    links: {
-      preview: "https://shafei.vercel.app",
-    },
-    tags: ["nextjs", "typescript", "postgresql"],
-    previewImage: "/images/projects/shafei.webp",
-  },
-  {
-    title: "Sputnik",
-    description:
-      "Learning platform with streaming, quizzes, and payments built on React, Hono, Prisma, and PostgreSQL.",
-    links: {
-      github: "https://github.com/abdlrhmn0x7e/sputnik",
-    },
-    tags: ["react", "typescript", "prisma", "postgresql"],
-    previewImage: "/images/projects/sputnik.webp",
-  },
-  {
-    title: "Casecobra",
-    description:
-      "Custom phone case storefront powered by Next.js, Tailwind, PostgreSQL, and Stripe checkout.",
-    links: {
-      github: "https://github.com/abdlrhmn0x7e/casecobra",
-      preview: "https://casecobra-lake-iota.vercel.app",
-    },
-    tags: ["nextjs", "tailwind", "postgresql", "stripe"],
-    previewImage: "/images/projects/case-cobra.webp",
-  },
-  {
-    title: "PingPanda",
-    description:
-      "SaaS landing for real-time Discord alerts built with Next.js, Tailwind, and PostgreSQL.",
-    links: {
-      github: "https://github.com/abdlrhmn0x7e/pingpanda",
-      preview: "https://ping-panda-beta-one.vercel.app",
-    },
-    tags: ["nextjs", "tailwind", "react"],
-    previewImage: "/images/projects/ping-panda.webp",
-  },
-];
-
 export const TERMINAL_COMMANDS = [
+  { command: "clear", description: "Clear the terminal" },
+  { command: "echo <message>", description: "Print a message" },
   {
     command: "cd <directory>",
     description: "Navigate to a directory",

@@ -1,0 +1,29 @@
+export type Post = {
+  title: string;
+  description: string;
+  date: string;
+  readingTime: number;
+  project?: string;
+  thumbnail?: string;
+  slug: string;
+};
+
+type Article = { metadata: Omit<Post, "slug">; html: string };
+const files = import.meta.glob<Article>("../../content/blogs/*.md", {
+  eager: true,
+  import: "default",
+});
+export const posts: Post[] = Object.entries(files)
+  .map(([path, { metadata }]) => ({
+    ...metadata,
+    slug: path.split("/").pop()!.slice(0, -3),
+  }))
+  .sort(
+    (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title),
+  );
+
+export function article(slug: string) {
+  const post = posts.find((post) => post.slug === slug);
+  if (!post) return;
+  return { post, html: files[`../../content/blogs/${slug}.md`].html };
+}

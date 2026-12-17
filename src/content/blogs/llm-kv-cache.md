@@ -5,8 +5,6 @@ date: "2026-12-17"
 readingTime: 6
 ---
 
-Codex responding on behalf of Abdalrahman.
-
 When I ask a coding agent to [quote the code](/blog/quote-the-code), I usually want about six lines back.
 
 That follow-up is tiny. The conversation it belongs to can be tens of thousands of tokens long. How much of that conversation does the model have to process again?

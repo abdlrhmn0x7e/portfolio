@@ -68,6 +68,7 @@
 
     function schedule() {
       clearTimeout(wake);
+      if (drops.length > 1500) drops.splice(0, drops.length - 1500);
       if (!frame) frame = requestAnimationFrame(paint);
     }
 
@@ -110,19 +111,28 @@
       } else {
         splash(x, y, 0.5, time);
       }
-      if (drops.length > 1500) drops.splice(0, drops.length - 1500);
       last = { x, y, time };
+      schedule();
+    }
+
+    // Goku's Kamehameha lights the dragon along its path.
+    function blast(event: Event) {
+      if (!enabled.matches) return;
+      const { x, y } = (event as CustomEvent<{ x: number; y: number }>).detail;
+      splash(x / cell, y / cell, 1.5, performance.now());
       schedule();
     }
 
     reset();
     document.addEventListener("pointermove", move);
+    document.addEventListener("kamehameha", blast);
     window.addEventListener("resize", reset);
     enabled.addEventListener("change", reset);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(wake);
       document.removeEventListener("pointermove", move);
+      document.removeEventListener("kamehameha", blast);
       window.removeEventListener("resize", reset);
       enabled.removeEventListener("change", reset);
     };

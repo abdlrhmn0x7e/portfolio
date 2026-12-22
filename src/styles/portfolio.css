@@ -366,6 +366,95 @@ html:not(.dark) .sun {
     display: block;
   }
 }
+.goku,
+.kamehameha {
+  display: none;
+  position: fixed;
+}
+.goku {
+  left: calc((100vw - 640px) / 4 - 60px);
+  top: min(60%, 100% - 230px);
+  width: 120px;
+  height: 160px;
+  z-index: 4;
+  pointer-events: none;
+}
+.goku canvas,
+.kamehameha {
+  color: var(--ink);
+  image-rendering: pixelated;
+}
+.goku > canvas {
+  position: absolute;
+  left: -12px;
+  top: 144px;
+  width: 144px;
+  height: 44px;
+}
+.goku button {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.goku button:active {
+  cursor: grabbing;
+}
+.goku button canvas {
+  width: 100%;
+  height: 100%;
+}
+.goku p {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  font: 20px/1 var(--font-pixel);
+  white-space: nowrap;
+  background: var(--ink);
+  color: var(--background);
+  padding: 4px 8px;
+}
+.goku p::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 100%;
+  width: 8px;
+  height: 4px;
+  background: inherit;
+}
+.goku p:not(.talking) {
+  opacity: 0;
+  transition: opacity 360ms steps(4);
+}
+.goku button:is(:hover, :focus-visible) + p {
+  transition: none;
+  opacity: 1;
+}
+/* The beam passes behind the text, dimmed enough to keep it readable. */
+.kamehameha {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 72px;
+  z-index: -1;
+  pointer-events: none;
+  mask: linear-gradient(
+    to right,
+    black calc(50% - 360px),
+    rgb(0 0 0 / 0.25) calc(50% - 320px) calc(50% + 320px),
+    black calc(50% + 360px)
+  );
+}
+@media (min-width: 1100px) and (min-height: 560px) {
+  .goku:not([hidden]),
+  .kamehameha {
+    display: block;
+  }
+}
 @property --fill {
   syntax: "<percentage>";
   inherits: true;

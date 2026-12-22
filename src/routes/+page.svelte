@@ -8,6 +8,7 @@
   import StructuredData from "#lib/components/StructuredData.svelte";
   import Writing from "#lib/components/Writing.svelte";
   import Projects from "#lib/components/Projects.svelte";
+  import Goku from "#lib/components/Goku.svelte";
   import GithubContributions from "#lib/components/GithubContributions.svelte";
   import type { PageProps } from "./$types";
   let { data }: PageProps = $props();
@@ -60,6 +61,7 @@
     </a>
   {/each}
 </nav>
+<Goku />
 <section aria-labelledby="name" class="bio">
   <h1 id="name">Abdalrahman Mahmoud</h1>
   <p class="byline">

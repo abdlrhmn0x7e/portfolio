@@ -2,7 +2,12 @@
   function toggle() {
     const root = document.documentElement;
     const theme = root.classList.contains("dark") ? "light" : "dark";
+    // Hover fades would leave links in the old theme's color on the new background.
+    root.classList.add("theme-switching");
     root.classList.replace(theme === "dark" ? "light" : "dark", theme);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => root.classList.remove("theme-switching")),
+    );
     try {
       localStorage.setItem("theme", theme);
     } catch {

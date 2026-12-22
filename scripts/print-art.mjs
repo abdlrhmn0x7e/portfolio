@@ -78,7 +78,7 @@ async function dragon(name, width) {
 await dragon("dragon-ink", 1586);
 await dragon("dragon-small", 768);
 
-// Keep these scattered flecks separate from the unmoving contours.
+// Scatter flecks around the contours for the pointer splash to light up.
 const mist = await sharp(art + "shenron.webp")
   .resize(1586)
   .greyscale()

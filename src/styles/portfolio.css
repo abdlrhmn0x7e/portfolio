@@ -36,16 +36,18 @@ body::after {
   inset: 0;
   background: var(--primary);
   mask: var(--dragon);
-  opacity: 0.36;
+  opacity: 0.32;
 }
 .dragon-print canvas {
   width: 100%;
   height: 100%;
   position: absolute;
-  mask: url(/images/dragon-mist.png) var(--placement);
-  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  mask:
+    var(--dragon),
+    url(/images/dragon-mist.png) var(--placement);
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
   color: var(--primary);
-  opacity: 0.35;
+  opacity: 0.6;
 }
 body::after {
   content: "";
@@ -97,9 +99,34 @@ body::after {
   align-items: center;
 }
 .masthead {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
   gap: 24px;
   margin: 22px 0 43px;
   color: var(--foreground);
+}
+/* Content fades out under the header instead of running through the links. */
+.masthead::before {
+  content: "";
+  position: fixed;
+  inset: 0 calc(50% - 320px) auto;
+  height: 80px;
+  z-index: -1;
+  background: linear-gradient(var(--paper) 60%, transparent);
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .masthead::before {
+    animation: header-in linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 40px;
+  }
+  @keyframes header-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 .wordmark {
   margin-right: auto;
@@ -297,6 +324,15 @@ html:not(.dark) .sun {
 .section-nav span {
   position: relative;
 }
+/* Clear the dragon from behind each character. */
+.section-nav span::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: attr(data-glyph);
+  color: var(--paper);
+  -webkit-text-stroke: 18px var(--paper);
+}
 .section-nav span::after {
   position: absolute;
   inset: 0;
@@ -491,6 +527,9 @@ html:not(.dark) .sun {
   gap: 4px;
 }
 @media (max-width: 1000px) {
+  .masthead::before {
+    inset-inline: 0;
+  }
   .dragon-print {
     --margins: linear-gradient(black, transparent 360px);
     --dragon: url(/images/dragon-small.png) left top / 768px auto no-repeat;
@@ -604,6 +643,12 @@ html:not(.dark) .sun {
   .cell span {
     font-size: 8px;
   }
+}
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   html {

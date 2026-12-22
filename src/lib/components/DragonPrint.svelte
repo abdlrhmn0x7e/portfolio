@@ -36,7 +36,7 @@
       layer.height = Math.ceil(layer.clientHeight / cell);
     };
 
-    // Only the fine speckles see this canvas. The dragon's outline stays still.
+    // The canvas is masked to the dragon, so each splash lights its printed dots.
     const paint = (now: number) => {
       frame = 0;
       ctx.clearRect(0, 0, layer.width, layer.height);

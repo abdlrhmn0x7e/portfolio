@@ -16,6 +16,8 @@
   --heat-2: #a679da;
   --heat-3: #814bb6;
   --heat-4: #4d1e7a;
+  /* The background as it looks under the page's grain. */
+  --paper: color-mix(in srgb, var(--background) 98%, #adadad);
   --card: var(--background);
   --card-foreground: var(--foreground);
   --popover: var(--background);
@@ -108,6 +110,8 @@
 
 html {
   @apply scroll-smooth;
+  /* Keep anchors and focused links clear of the sticky header. */
+  scroll-padding-top: 84px;
   scrollbar-gutter: stable;
   overflow-y: scroll;
 }
@@ -115,10 +119,6 @@ html {
 html body[data-scroll-locked] {
   overflow: visible !important;
   margin-right: 0 !important;
-}
-
-[id] {
-  scroll-margin-top: 28px;
 }
 
 @supports not selector(::-webkit-scrollbar) {
